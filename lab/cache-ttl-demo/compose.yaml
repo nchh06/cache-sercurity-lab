@@ -11,7 +11,7 @@ services:
       retries: 15
   web:
     build: .
-    image: cache-security-phase2-demo:local
+    image: cache-ttl-demo:local
     depends_on:
       cache:
         condition: service_healthy
@@ -21,7 +21,7 @@ services:
       timeout: 2s
       retries: 15
   verify:
-    image: cache-security-phase2-demo:local
+    image: cache-ttl-demo:local
     profiles: ["verification"]
     command: ["python", "smoke.py"]
     depends_on:
