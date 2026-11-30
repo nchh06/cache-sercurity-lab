@@ -1,0 +1,8 @@
+Docker version 29.10.1, build c48360f51c
+Docker Compose version 5.8.1
+3379d4a7b36680764a34e7dc817cc3c94c244764
+2026-11-30T21:17:04+07:00
+NAME                               IMAGE                          COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+cache-it-to-win-it-run02-db-1      mariadb:latest                 "docker-entrypoint.s…"   db        31 seconds ago   Up 31 seconds (healthy)   3306/tcp
+cache-it-to-win-it-run02-redis-1   redis:latest                   "docker-entrypoint.s…"   redis     31 seconds ago   Up 31 seconds             6379/tcp
+cache-it-to-win-it-run02-web-1     cache-it-to-win-it-run02-web   "gunicorn -w 4 app:a…"   web       31 seconds ago   Up 31 seconds             127.0.0.1:5000->5000/tcp

@@ -1,32 +1,15 @@
-## Lượt thực nghiệm 1
+# Kết quả kiểm tra challenge gốc
 
-Các mốc trong bản tổng hợp dùng giờ Việt Nam (UTC+07:00).
+Hai lượt dùng commit `3379d4a7b36680764a34e7dc817cc3c94c244764`, cùng manifest gốc và cấu hình cục bộ `compose.local.yaml`. Cả hai lượt mở trang chủ tại `http://127.0.0.1:5000` và chọn liên kết kiểm tra kết quả trò chơi.
 
-Commit challenge: 3379d4a7b36680764a34e7dc817cc3c94c244764
+| Nội dung | Lượt 1 | Lượt 2 |
+|---|---|---|
+| Compose project | `cache-it-to-win-it` | `cache-it-to-win-it-run02` |
+| Tạo container và volume MariaDB | 30/11/2026 lúc 20:59:52 | 30/11/2026 lúc 21:16:33 |
+| Ghi nhận trạng thái dịch vụ | 30/11/2026 lúc 21:03:17 | 30/11/2026 lúc 21:17:04 |
+| Giờ được phép chơi tiếp | 07/12/2026 lúc 21:00:53 | 07/12/2026 lúc 21:18:43 |
+| Bằng chứng | [Log dịch vụ](run-01-services.txt) · [Ảnh kết quả](run-01-ui.png) | [Log dịch vụ](run-02-services.txt) · [Ảnh kết quả](run-02-ui.png) |
 
-Compose project: cache-it-to-win-it
+Mỗi project có volume MariaDB riêng, được tạo cùng lúc với các container. Cả hai lượt đều có web, MariaDB và Redis đang chạy, MariaDB báo `healthy` và web chỉ mở cổng trên loopback.
 
-Địa chỉ: http://127.0.0.1:5000
-
-Thao tác hợp lệ: Truy cập trang chủ và nhấn liên kết kiểm tra kết quả trò chơi.
-
-Kết quả mong đợi: Ứng dụng hiển thị thông tin tài khoản và trả về kết quả của lượt chơi.
-
-Kết quả thực tế:
-
-- Trang chủ hiển thị mã định danh tài khoản dạng UUID.
-- Ứng dụng thông báo lượt chơi thành công và còn 99 lần thắng.
-- Thời điểm ứng dụng cho phép thực hiện lượt tiếp theo là **07/12/2026 lúc 21:00:53.240121 (giờ Việt Nam)**, quy đổi từ mốc UTC hiển thị trong ảnh.
-
-Bằng chứng:
-
-- [Ảnh kết quả lượt chơi](run-01-ui.png)
-- [Trạng thái dịch vụ và phiên bản](run-01-services.txt)
-
-Ngày giờ ghi nhận trạng thái dịch vụ: 30/11/2026 lúc 21:03:17, theo `run-01-services.txt`.
-
-Căn cứ xác nhận môi trường sạch: ba container của project và volume MariaDB gắn vào container `db` đều được tạo lúc 20:59:52 cùng ngày. Docker xác nhận project dùng manifest gốc và tệp cấu hình cục bộ `compose.local.yaml`.
-
-Trạng thái dịch vụ khi thu bằng chứng: `web`, `db` và `redis` đều đang chạy, `db` báo `healthy`. Cổng web chỉ được công bố ở địa chỉ loopback của host.
-
-Lượt thực nghiệm thứ hai: Chưa thực hiện.
+**Kết quả nghiệm thu.** Cả hai lượt đều báo thắng và hiển thị còn 99 lần thắng.
