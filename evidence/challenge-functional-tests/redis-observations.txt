@@ -1,0 +1,19 @@
+Quan sát Redis trong một lượt chơi hợp lệ
+Ngày 01/12/2026, giờ Việt Nam
+Compose project: cache-it-to-win-it
+Commit đối chiếu: 3379d4a7b36680764a34e7dc817cc3c94c244764
+Nguồn số đếm: INFO stats trong container Redis của project.
+Ba mốc dùng cùng một tiến trình Redis, đã đối chiếu qua INFO server.
+
+Mốc | Thời điểm | keyspace_hits | keyspace_misses
+T0 | 2026-12-01 16:06:43.907 | 0 | 1
+T1 | 2026-12-01 16:06:43.968 | 0 | 2
+T2 | 2026-12-01 16:06:44.026 | 1 | 2
+
+T0: tài khoản thử mới đã mở trang chủ, chưa kiểm tra lượt chơi.
+T1: lần mở kết quả đầu tiên trả HTTP 200, X-Cached: MISS, còn 99 lần thắng.
+T2: lần mở lại kết quả trong cùng phiên trả HTTP 200, X-Cached: HIT, còn 99 lần thắng.
+
+Từ T0 đến T1, số lần tra không thấy khóa tăng 1.
+Từ T1 đến T2, số lần tra tìm thấy khóa tăng 1.
+Hai chỉ số tính trên toàn tiến trình Redis. Kết quả dùng để đối chiếu lượt chơi hợp lệ này.

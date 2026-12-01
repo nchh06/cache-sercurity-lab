@@ -15,6 +15,10 @@ Mỗi lượt mở hai phiên mới, gọi là A và B. Trong phiên A, mở l�
 
 Kết quả F02 và F04 dựa trên phản hồi HTTP. Chưa quan sát trực tiếp bản ghi MariaDB hoặc thời gian sống còn lại của mục Redis.
 
+## Quan sát trực tiếp Redis trong lượt hợp lệ
+
+Ở một lượt kiểm tra riêng trên challenge gốc, lần mở đầu tiên trả HTTP 200 và `X-Cached: MISS`. Số `keyspace_misses` trong Redis tăng từ 1 lên 2. Khi mở lại trong cùng phiên, HTTP 200 đi cùng `X-Cached: HIT` và `keyspace_hits` tăng từ 0 lên 1. Cả hai phản hồi đều hiển thị còn 99 lần thắng. Số liệu được đọc từ cùng tiến trình Redis trước và sau hai yêu cầu. [Ba mốc đo Redis](redis-observations.txt)
+
 ## Đối chiếu F03 trên bản gốc
 
 | Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB | Trạng thái | Ảnh HTTP |
