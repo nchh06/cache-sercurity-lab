@@ -32,4 +32,6 @@ Redis đã được khởi động lại lúc 15:18:36 ngày 01/12/2026, sau req
 - Với A, hook phản hồi của bản gốc có nhánh mặc định gắn `HIT` khi thiếu dấu hiệu theo dõi xử lý. Đây là một cách giải thích phù hợp với ảnh. Chưa có trace để kết luận phản hồi lỗi đã được lưu hoặc phục vụ từ Redis. [Hook phản hồi ở commit gốc](https://github.com/uclaacm/lactf-archive/blob/3379d4a7b36680764a34e7dc817cc3c94c244764/2025/web/cache-it-to-win-it/app.py#L132-L141)
 - Với B, nội dung báo lỗi đi cùng HTTP 200. Client chỉ đọc status có thể phân loại kết quả này là thành công. Cả hai ca lỗi giữ bộ đếm quan sát được ở 4. Bằng chứng hiện có chưa cho thấy thay đổi ngoài tài khoản thử hoặc tác động bảo mật khác.
 
+[Phân tích Phase 5 và đối chiếu với bản vá](../../docs/account-input-analysis.md)
+
 [Bản vá kiểm tra đầu vào](../../patched/account-input-validation.patch) đã đạt 8 kiểm thử trên Flask test client với dữ liệu giả. [Log hồi quy bản vá](f03-patched.txt)
