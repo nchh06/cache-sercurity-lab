@@ -17,11 +17,11 @@ Kết quả F02 và F04 dựa trên phản hồi HTTP. Chưa quan sát trực ti
 
 ## Đối chiếu F03 trên bản gốc
 
-| Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB | Trạng thái |
-|---|---|---|---|---|---|
-| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Trước chưa có ảnh. Mốc đọc sau request và trước A là 4. | Ca đối chiếu |
-| F03-A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 | **Đạt** về HTTP và bộ đếm. Header cần phân tích riêng. |
-| F03-B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B | **Không đạt** về mã HTTP. |
+| Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB | Trạng thái | Ảnh HTTP |
+|---|---|---|---|---|---|---|
+| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Trước chưa có ảnh. Mốc đọc sau request và trước A là 4. | Ca đối chiếu | [Header](f03-baseline-headers.png) · [Phản hồi](f03-baseline-response.png) |
+| F03-A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 | **Đạt** về HTTP và bộ đếm. Header cần phân tích riêng. | [Header](f03-a-headers.png) · [Phản hồi](f03-a-response.png) |
+| F03-B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B | **Không đạt** về mã HTTP. | [Header](f03-b-headers.png) · [Phản hồi](f03-b-response.png) |
 
 Ảnh MariaDB ghi nhận bộ đếm bằng 4 ở cả ba mốc. [Trước A](f03-db-before.png) · [Sau A](f03-db-after-a.png) · [Sau B](f03-db-after-b.png)
 
