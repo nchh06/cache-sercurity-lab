@@ -1,0 +1,36 @@
+--- a/app.py
++++ b/app.py
+@@ -131,6 +131,9 @@
+ # How in the world does the flask caching library not support adding this header?????
+ @check_bp.after_request
+ def add_cache_header(response):
++    if response.status_code == 400:
++        return response
++
+     if hasattr(g, "cache_hit") and not g.cache_hit:
+         response.headers["X-Cached"] = "MISS"
+     else:
+@@ -139,6 +142,23 @@
+     g.cache_hit = True
+
+     return response
++
++
++@check_bp.before_request
++def validate_account_input():
++    invalid_input = {"error": "A single valid account ID is required"}, 400
++    identifiers = request.args.getlist("uuid")
++    if len(identifiers) != 1 or len(identifiers[0]) != 36:
++        return invalid_input
++
++    identifier = identifiers[0]
++    try:
++        parsed = uuid.UUID(identifier)
++    except ValueError:
++        return invalid_input
++    if parsed.version != 4 or str(parsed) != identifier:
++        return invalid_input
++    return None
+
+
+ app.register_blueprint(check_bp)

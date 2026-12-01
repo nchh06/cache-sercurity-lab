@@ -16,3 +16,5 @@ Mỗi lượt mở hai phiên mới, gọi là A và B. Trong phiên A, mở l�
 Kết quả F02 và F04 dựa trên phản hồi HTTP. Chưa quan sát trực tiếp bản ghi MariaDB hoặc thời gian sống còn lại của mục Redis.
 
 Với F03, HTTP 400 là mã được khai báo trong hàm xử lý. Chưa đo mã HTTP thực tế hoặc đối chiếu bộ đếm trước và sau ca này.
+
+[Bản vá kiểm tra đầu vào](../../patched/README.md) đã đạt 8 kiểm thử trên Flask test client với dữ liệu giả. [Log hồi quy bản vá](f03-patched.txt)

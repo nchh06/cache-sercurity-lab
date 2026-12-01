@@ -1,0 +1,13 @@
+# Kiểm thử hồi quy F03 trên bản vá kiểm tra đầu vào
+Môi trường: Flask test client, SQLite và cache trong bộ nhớ
+Lệnh: .venv/bin/python -B -m pytest -p no:cacheprovider -q
+
+Ngày giờ: 2026-12-01T14:37:03+07:00
+Python 3.12.13
+pytest 8.4.2
+Flask 3.1.2
+Flask-Caching 2.3.1
+Upstream: 3379d4a7b36680764a34e7dc817cc3c94c244764
+No broken requirements found.
+........                                                                 [100%]
+8 passed in 0.13s
