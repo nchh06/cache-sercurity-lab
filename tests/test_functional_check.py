@@ -92,6 +92,33 @@ def test_f03_reads_recorded_result_without_network(monkeypatch, tmp_path):
     assert record["actual"]["malformed"]["http"] == 200
 
 
+def test_f03_collects_new_measurements_without_a_report_or_docker(monkeypatch, tmp_path):
+    def reject_network(*handlers):
+        pytest.fail("F03 uses the patched Flask test client")
+
+    monkeypatch.setattr(functional_check, "build_opener", reject_network)
+    assert functional_check.main([
+        "--commit", COMMIT, "--cases", "F03", "--output-dir", str(tmp_path),
+    ]) == 0
+
+    report = (tmp_path / "results.jsonl").read_text()
+    record = json.loads(report)
+    assert record["status"] == "PASS"
+    assert record["source"] == "patched_flask_test_client"
+    assert record["actual"] == record["expected"]
+    for case in ("missing", "malformed"):
+        assert record["measurements"][case] == {"wins_before": 0, "wins_after": 0, "x_cached": None}
+
+
+def test_f03_reports_missing_source_as_not_evaluated(monkeypatch, tmp_path):
+    monkeypatch.setenv("CTF_UPSTREAM_REPO", str(tmp_path / "missing"))
+    assert run_check(tmp_path, "--cases", "F03") == 2
+
+    record = json.loads((tmp_path / "results.jsonl").read_text())
+    assert record["status"] == "NOT_EVALUATED"
+    assert record["reason"] == "missing_upstream"
+
+
 def test_cli_rejects_non_loopback_url(tmp_path):
     with pytest.raises(SystemExit) as raised:
         functional_check.main([
