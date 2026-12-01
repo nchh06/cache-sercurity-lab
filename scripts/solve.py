@@ -21,4 +21,6 @@ for i in range(8):
 
     for j in range(14):
         r = requests.get(URL + "/check?uuid=" + "".join(uuid) + ("%20" * j))
+        print("HTTP Status:", r.status_code)
+        print("Cache Status:", r.headers.get("X-Cached", "UNKNOWN"))
         print(r.text)
