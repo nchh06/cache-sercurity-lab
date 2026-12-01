@@ -23,6 +23,8 @@ Kết quả F02 và F04 dựa trên phản hồi HTTP. Chưa quan sát trực ti
 | A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 |
 | B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B |
 
+Ảnh MariaDB ghi nhận bộ đếm bằng 4 ở cả ba mốc. [Trước A](f03-db-before.png) · [Sau A](f03-db-after-a.png) · [Sau B](f03-db-after-b.png)
+
 Redis đã được khởi động lại lúc 15:18:36 ngày 01/12/2026, sau request đối chiếu và trước hai ca lỗi. Các giá trị `HIT` và `MISS` là header do ứng dụng gửi. Ảnh hiện có không xác nhận thao tác đọc hoặc ghi Redis của từng request. [Bản ghi F03](f03-original.txt)
 
 ### Nhận định từ mã và bằng chứng
