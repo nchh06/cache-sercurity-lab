@@ -1,0 +1,36 @@
+Kiểm thử F03 trên challenge gốc
+Ngày: 01/12/2026, giờ Việt Nam
+Commit đối chiếu: 3379d4a7b36680764a34e7dc817cc3c94c244764
+Compose project: cache-it-to-win-it
+
+Điều kiện môi trường
+- Docker ghi nhận Redis dừng lúc 14:17:45 và khởi động lại lúc 15:18:36, trước F03-A và F03-B.
+- Request hợp lệ đối chiếu xảy ra trước lần khởi động lại này.
+- Giá trị X-Cached được ghi từ header HTTP. Không có bản ghi truy vấn trực tiếp Redis cho từng request.
+
+Request hợp lệ · 14:58:43
+- HTTP 200 OK.
+- Phản hồi: “Congrats! You have won! Only 96 more wins to go.”
+- X-Cached: MISS.
+- MariaDB trước: chưa có ảnh. Mốc đọc MariaDB sau request hợp lệ và trước F03-A: 4.
+- Ảnh đối chiếu: f03-baseline-headers.png, f03-baseline-response.png, f03-db-before.png.
+
+F03-A · Thiếu UUID · 15:20:43
+- HTTP 400 Bad Request.
+- Phản hồi JSON: {"error":"UUID parameter is required"}
+- X-Cached: HIT.
+- MariaDB trước: 4. MariaDB sau: 4.
+- Ảnh đối chiếu: f03-a-headers.png, f03-a-response.png, f03-db-before.png, f03-db-after-a.png.
+
+F03-B · UUID sai định dạng · 15:26:16
+- HTTP 200 OK.
+- Phản hồi: “Invalid account ID”.
+- X-Cached: MISS.
+- MariaDB trước: 4, lấy từ lần đọc sau F03-A. MariaDB sau: 4.
+- Ảnh đối chiếu: f03-b-headers.png, f03-b-response.png, f03-db-after-a.png, f03-db-after-b.png.
+
+Đối chiếu
+- Ba ảnh MariaDB cùng đọc bộ đếm qua biến @test_id. Giá trị mã tài khoản được giữ kín.
+- F03-A báo lỗi đầu vào ở mức HTTP và bộ đếm quan sát được giữ nguyên. Header HIT tự nó chưa xác nhận Redis đã trả phản hồi.
+- F03-B báo lỗi trong nội dung. Bộ đếm quan sát được giữ nguyên, nhưng HTTP 200 không thể hiện lỗi đầu vào cho HTTP client.
+- Không có ảnh xác nhận bộ đếm trước request hợp lệ. Kết quả chỉ áp dụng cho tài khoản và các lượt đã ghi nhận.
