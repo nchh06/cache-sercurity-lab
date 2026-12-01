@@ -8,7 +8,7 @@ Mỗi lượt mở hai phiên mới, gọi là A và B. Trong phiên A, mở l�
 |---|---|---|---|
 | F01 · Tạo tài khoản | Hai phiên mới nhận hai tài khoản khác nhau. Mở lại trang chủ trong phiên A vẫn nhận diện đúng tài khoản A. | Các lần đọc trang chủ trả HTTP 200. Hai tài khoản khác nhau và phiên A giữ nguyên tài khoản khi mở lại trang. | Đạt |
 | F02 · Lượt chơi hợp lệ | Lần đầu của A báo thắng, còn 99 lần thắng và lưu phản hồi. Mở lại ngay dùng phản hồi đã lưu. | Cả hai lần trả HTTP 200 và báo còn 99 lần thắng. `X-Cached` lần lượt là `MISS` và `HIT`. | Đạt |
-| F03 · Đầu vào thiếu hoặc sai định dạng | Ứng dụng báo lỗi đầu vào và giữ nguyên bộ đếm. | A trả HTTP 400 và `X-Cached: HIT`. B trả HTTP 200, `X-Cached: MISS` và nội dung báo tài khoản không hợp lệ. Bộ đếm quan sát được giữ nguyên ở 4 trong cả hai ca. | Đã kiểm chứng. B sai lệch về trạng thái HTTP. |
+| F03 · Đầu vào thiếu hoặc sai định dạng | Ứng dụng trả mã lỗi HTTP, thông báo lỗi đầu vào và giữ nguyên bộ đếm. | A trả HTTP 400. B trả HTTP 200 kèm thông báo lỗi. Bộ đếm giữ nguyên ở 4 trong cả hai ca. | **Không đạt** · F03-B trả HTTP 200. |
 | F04 · Hai tài khoản độc lập | Sau thao tác của A, lượt đầu của B vẫn được xử lý riêng và hiển thị còn 99 lần thắng. | B nhận HTTP 200 và `X-Cached: MISS`. Kết quả của B giống lượt đầu hợp lệ của một tài khoản mới. | Đạt |
 
 [Đầu ra của hai lượt](observations.jsonl) · [Luồng xử lý đối chiếu từ mã nguồn](../../docs/challenge-architecture.md)
@@ -17,11 +17,11 @@ Kết quả F02 và F04 dựa trên phản hồi HTTP. Chưa quan sát trực ti
 
 ## Đối chiếu F03 trên bản gốc
 
-| Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB |
-|---|---|---|---|---|
-| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Trước chưa có ảnh. Mốc đọc sau request và trước A là 4. |
-| A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 |
-| B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B |
+| Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB | Trạng thái |
+|---|---|---|---|---|---|
+| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Trước chưa có ảnh. Mốc đọc sau request và trước A là 4. | Ca đối chiếu |
+| F03-A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 | **Đạt** về HTTP và bộ đếm. Header cần phân tích riêng. |
+| F03-B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B | **Không đạt** về mã HTTP. |
 
 Ảnh MariaDB ghi nhận bộ đếm bằng 4 ở cả ba mốc. [Trước A](f03-db-before.png) · [Sau A](f03-db-after-a.png) · [Sau B](f03-db-after-b.png)
 
