@@ -1,0 +1,10 @@
+services:
+  web:
+    ports:
+      - "127.0.0.1:18080:8080"
+    networks:
+      default: {}
+      host_access: {}
+
+networks:
+  host_access: {}

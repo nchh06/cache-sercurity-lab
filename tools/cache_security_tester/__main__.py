@@ -6,11 +6,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import ctf_adapter
+from . import ctf_adapter, ttl_adapter
 from .http import local_origin
 
 
-_SCENARIOS = {"cache-it-to-win-it": {"cache-reuse": (ctf_adapter.check_cache_reuse, ctf_adapter.CACHE_SIGNAL)}}
+_SCENARIOS = {
+    "cache-it-to-win-it": {"cache-reuse": (ctf_adapter.check_cache_reuse, ctf_adapter.CACHE_SIGNAL)},
+    "cache-ttl-demo": {"cache-reuse": (ttl_adapter.check_cache_reuse, ttl_adapter.CACHE_SIGNAL)},
+}
 _EXIT_CODES = {"PASS": 0, "FAIL": 1, "NOT_EVALUATED": 2}
 _VIETNAM_TIME = timezone(timedelta(hours=7))
 

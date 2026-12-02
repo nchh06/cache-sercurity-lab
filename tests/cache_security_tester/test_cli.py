@@ -74,6 +74,47 @@ def test_cli_saves_a_pass_without_raw_or_sensitive_data(monkeypatch, tmp_path, c
     assert all(value not in output for value in (PLAY_PATH.split("=")[1], "private-cookie", "private-flag", "<p>"))
 
 
+def test_cli_reports_json_source_for_ttl_adapter(monkeypatch, tmp_path):
+    responses = iter([
+        fake_response('{"count": 3, "source": "database"}', "HIT"),
+        fake_response('{"count": 3, "source": "cache"}', "MISS"),
+    ])
+
+    class Opener:
+        def open(self, url, timeout):
+            assert url == "http://127.0.0.1:18080/status"
+            return next(responses)
+
+    monkeypatch.setattr(http, "build_opener", lambda *handlers: Opener())
+    args = arguments(tmp_path, "http://127.0.0.1:18080")
+    args[1] = "cache-ttl-demo"
+
+    assert main(args) == 0
+
+    result = json.loads((tmp_path / "results.jsonl").read_text())
+    assert result["adapter"] == "cache-ttl-demo"
+    assert result["source"] == "response_json_source"
+    assert result["actual"]["first"]["cache"] == "MISS"
+    assert result["actual"]["repeat"]["cache"] == "HIT"
+
+
+def test_cli_rejects_unsupported_ttl_scenario_before_http(monkeypatch, tmp_path, capsys):
+    def reject_request(*handlers):
+        pytest.fail("Unsupported scenarios must be rejected before HTTP")
+
+    monkeypatch.setattr(http, "build_opener", reject_request)
+    args = arguments(tmp_path, "http://127.0.0.1:18080")
+    args[1] = "cache-ttl-demo"
+    args[3] = "unknown-scenario"
+
+    with pytest.raises(SystemExit) as error:
+        main(args)
+
+    assert error.value.code == 2
+    assert "Available scenarios for cache-ttl-demo: cache-reuse" in capsys.readouterr().err
+    assert not (tmp_path / "results.jsonl").exists()
+
+
 def test_cli_records_connection_failure_without_exception_details(monkeypatch, tmp_path):
     class Opener:
         def open(self, url, timeout):
