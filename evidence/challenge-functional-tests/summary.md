@@ -23,9 +23,9 @@ Một lượt kiểm tra riêng trên challenge gốc đọc bộ đếm từ c�
 
 | Ca | HTTP | Nội dung phản hồi | Header `X-Cached` | Bộ đếm MariaDB | Trạng thái | Ảnh HTTP |
 |---|---|---|---|---|---|---|
-| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Chưa có ảnh trước yêu cầu. Lần đọc sau yêu cầu và trước A ghi nhận 4. | Ca đối chiếu | [Header](../challenge-smoke-test/f03-baseline-headers.png) · [Phản hồi](../challenge-smoke-test/f03-baseline-response.png) |
-| F03-A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 | **Đạt** về HTTP và bộ đếm. Header cần phân tích riêng. | [Header](../challenge-smoke-test/f03-a-headers.png) · [Phản hồi](../challenge-smoke-test/f03-a-response.png) |
-| F03-B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B | **Không đạt** về mã HTTP. | [Header](../challenge-smoke-test/f03-b-headers.png) · [Phản hồi](../challenge-smoke-test/f03-b-response.png) |
+| Request hợp lệ | 200 | Báo thắng, còn 96 lần thắng | `MISS` | Chưa có ảnh trước yêu cầu. Lần đọc sau yêu cầu và trước A ghi nhận 4. | Ca đối chiếu | [Header](f03-baseline-headers.png) · [Phản hồi](f03-baseline-response.png) |
+| F03-A · Thiếu UUID | 400 | `UUID parameter is required` | `HIT` | 4 → 4 | **Đạt** về HTTP và bộ đếm. Header cần phân tích riêng. | [Header](f03-a-headers.png) · [Phản hồi](f03-a-response.png) |
+| F03-B · UUID sai định dạng | 200 | `Invalid account ID` | `MISS` | 4 → 4, dùng lần đọc sau A làm mốc trước B | **Không đạt** về mã HTTP. | [Header](f03-b-headers.png) · [Phản hồi](f03-b-response.png) |
 
 Ảnh MariaDB ghi nhận bộ đếm bằng 4 ở cả ba mốc. [Trước A](f03-db-before.png) · [Sau A](f03-db-after-a.png) · [Sau B](f03-db-after-b.png)
 
