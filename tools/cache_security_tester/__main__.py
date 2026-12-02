@@ -6,13 +6,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from . import ctf_adapter, ttl_adapter
+from . import ctf_adapter, patched_fixture, ttl_adapter
 from .http import local_origin
 
 
 _SCENARIOS = {
-    "cache-it-to-win-it": {"cache-reuse": (ctf_adapter.check_cache_reuse, ctf_adapter.CACHE_SIGNAL)},
-    "cache-ttl-demo": {"cache-reuse": (ttl_adapter.check_cache_reuse, ttl_adapter.CACHE_SIGNAL)},
+    "cache-it-to-win-it": {
+        "cache-reuse": (ctf_adapter.check_cache_reuse, ctf_adapter.CACHE_SIGNAL, "black-box"),
+        "input-rejection": (patched_fixture.check_input_rejection, patched_fixture.SOURCE, "white-box"),
+    },
+    "cache-ttl-demo": {"cache-reuse": (ttl_adapter.check_cache_reuse, ttl_adapter.CACHE_SIGNAL, "black-box")},
 }
 _EXIT_CODES = {"PASS": 0, "FAIL": 1, "NOT_EVALUATED": 2}
 _VIETNAM_TIME = timezone(timedelta(hours=7))
@@ -35,7 +38,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adapter", choices=_SCENARIOS, required=True)
     parser.add_argument("--scenario", required=True)
-    parser.add_argument("--url", type=_lab_origin, required=True)
+    parser.add_argument("--url", type=_lab_origin, help="loopback address for HTTP scenarios")
     parser.add_argument("--target-revision", type=_target_revision, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
@@ -43,7 +46,11 @@ def main(argv=None) -> int:
     scenarios = _SCENARIOS[args.adapter]
     if args.scenario not in scenarios:
         parser.error(f"Available scenarios for {args.adapter}: {', '.join(scenarios)}")
-    run, source = scenarios[args.scenario]
+    run, source, mode = scenarios[args.scenario]
+    if mode == "black-box" and args.url is None:
+        parser.error("--url is required for HTTP scenarios")
+    if mode == "white-box" and args.url is not None:
+        parser.error("Omit --url when running the in-process patched fixture")
 
     try:
         args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -51,13 +58,17 @@ def main(argv=None) -> int:
         if output.exists() or output.is_symlink():
             raise FileExistsError
         with TemporaryDirectory(prefix=".cache-tester-", dir=args.output_dir) as work_dir:
-            result = run(args.url)
+            patch_digest = None
+            if mode == "white-box":
+                result, patch_digest = run(args.target_revision)
+            else:
+                result = run(args.url)
             report = {
                 "schema_version": 1,
                 "adapter": args.adapter,
                 "scenario": args.scenario,
                 "target_revision": args.target_revision,
-                "mode": "black-box",
+                "mode": mode,
                 "source": source,
                 "time": datetime.now(_VIETNAM_TIME).isoformat(timespec="seconds"),
                 "expected": result.expected,
@@ -66,6 +77,8 @@ def main(argv=None) -> int:
             }
             if result.reason is not None:
                 report["reason"] = result.reason
+            if patch_digest is not None:
+                report["patch_sha256"] = patch_digest
             staged = Path(work_dir) / "report.jsonl"
             staged.write_text(json.dumps(report) + "\n", encoding="utf-8")
             output.hardlink_to(staged)
