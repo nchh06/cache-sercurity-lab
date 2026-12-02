@@ -1,0 +1,102 @@
+ Network cache-eval-89a738d8-original_default Creating
+ Volume cache-eval-89a738d8-original_db-data Creating
+ Network cache-eval-89a738d8-original_host_access Creating
+ Volume cache-eval-89a738d8-original_db-data Created
+ Network cache-eval-89a738d8-original_default Created
+ Container cache-eval-89a738d8-original-db-1 Creating
+ Container cache-eval-89a738d8-original-cache-1 Creating
+ Network cache-eval-89a738d8-original_host_access Created
+ Container cache-eval-89a738d8-original-cache-1 Created
+ Container cache-eval-89a738d8-original-db-1 Created
+ Container cache-eval-89a738d8-original-web-1 Creating
+ Container cache-eval-89a738d8-original-web-1 Created
+ Container cache-eval-89a738d8-original-cache-1 Starting
+ Container cache-eval-89a738d8-original-db-1 Starting
+ Container cache-eval-89a738d8-original-cache-1 Started
+ Container cache-eval-89a738d8-original-cache-1 Waiting
+ Container cache-eval-89a738d8-original-db-1 Started
+ Container cache-eval-89a738d8-original-db-1 Waiting
+ Container cache-eval-89a738d8-original-cache-1 Healthy
+ Container cache-eval-89a738d8-original-db-1 Healthy
+ Container cache-eval-89a738d8-original-web-1 Starting
+ Container cache-eval-89a738d8-original-web-1 Started
+ Container cache-eval-89a738d8-original-cache-1 Waiting
+ Container cache-eval-89a738d8-original-web-1 Waiting
+ Container cache-eval-89a738d8-original-db-1 Waiting
+ Container cache-eval-89a738d8-original-web-1 Healthy
+ Container cache-eval-89a738d8-original-cache-1 Healthy
+ Container cache-eval-89a738d8-original-db-1 Healthy
+ Volume cache-eval-89a738d8-patched_db-data Creating
+ Network cache-eval-89a738d8-patched_host_access Creating
+ Network cache-eval-89a738d8-patched_default Creating
+ Volume cache-eval-89a738d8-patched_db-data Created
+ Network cache-eval-89a738d8-patched_host_access Created
+ Network cache-eval-89a738d8-patched_default Created
+ Container cache-eval-89a738d8-patched-db-1 Creating
+ Container cache-eval-89a738d8-patched-cache-1 Creating
+ Container cache-eval-89a738d8-patched-cache-1 Created
+ Container cache-eval-89a738d8-patched-db-1 Created
+ Container cache-eval-89a738d8-patched-web-1 Creating
+ Container cache-eval-89a738d8-patched-web-1 Created
+ Container cache-eval-89a738d8-patched-cache-1 Starting
+ Container cache-eval-89a738d8-patched-db-1 Starting
+ Container cache-eval-89a738d8-patched-cache-1 Started
+ Container cache-eval-89a738d8-patched-cache-1 Waiting
+ Container cache-eval-89a738d8-patched-db-1 Started
+ Container cache-eval-89a738d8-patched-db-1 Waiting
+ Container cache-eval-89a738d8-patched-cache-1 Healthy
+ Container cache-eval-89a738d8-patched-db-1 Healthy
+ Container cache-eval-89a738d8-patched-web-1 Starting
+ Container cache-eval-89a738d8-patched-web-1 Started
+ Container cache-eval-89a738d8-patched-cache-1 Waiting
+ Container cache-eval-89a738d8-patched-web-1 Waiting
+ Container cache-eval-89a738d8-patched-db-1 Waiting
+ Container cache-eval-89a738d8-patched-web-1 Healthy
+ Container cache-eval-89a738d8-patched-cache-1 Healthy
+ Container cache-eval-89a738d8-patched-db-1 Healthy
+cache-reuse PASS
+original CACHE-REUSE       PASS
+original F01               PASS
+original F02               PASS
+original F04               PASS
+original REWARD            PASS
+cache-reuse PASS
+patched  CACHE-REUSE       PASS
+patched  F01               PASS
+patched  F02               PASS
+patched  F04               PASS
+patched  REWARD            PASS
+original BENCHMARK         PASS
+patched  BENCHMARK         PASS
+input-rejection PASS
+patched  INPUT-REJECTION   PASS
+patched  F03               PASS
+patched  TTL               PASS
+ Container cache-eval-89a738d8-patched-cache-1 Stopping
+ Container cache-eval-89a738d8-patched-cache-1 Stopped
+ Container cache-eval-89a738d8-patched-cache-1 Starting
+ Container cache-eval-89a738d8-patched-cache-1 Started
+ Container cache-eval-89a738d8-patched-cache-1 Waiting
+ Container cache-eval-89a738d8-patched-cache-1 Healthy
+patched  CACHE_RECOVERY    PASS
+ Container cache-eval-89a738d8-patched-db-1 Stopping
+ Container cache-eval-89a738d8-patched-db-1 Stopped
+ Container cache-eval-89a738d8-patched-db-1 Starting
+ Container cache-eval-89a738d8-patched-db-1 Started
+ Container cache-eval-89a738d8-patched-db-1 Waiting
+ Container cache-eval-89a738d8-patched-db-1 Healthy
+patched  DB_RECOVERY       PASS
+patched  COOLDOWN          PASS
+patched  CONCURRENT        PASS
+ Container cache-eval-89a738d8-patched-web-1 Stopping
+ Container cache-eval-89a738d8-patched-web-1 Stopped
+ Container cache-eval-89a738d8-patched-cache-1 Stopping
+ Container cache-eval-89a738d8-patched-db-1 Stopping
+ Container cache-eval-89a738d8-patched-cache-1 Stopped
+ Container cache-eval-89a738d8-patched-db-1 Stopped
+ Container cache-eval-89a738d8-original-web-1 Stopping
+ Container cache-eval-89a738d8-original-web-1 Stopped
+ Container cache-eval-89a738d8-original-db-1 Stopping
+ Container cache-eval-89a738d8-original-cache-1 Stopping
+ Container cache-eval-89a738d8-original-cache-1 Stopped
+ Container cache-eval-89a738d8-original-db-1 Stopped

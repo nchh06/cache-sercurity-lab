@@ -1,0 +1,752 @@
+{
+  "started_at": "2026-12-02T18:42:27+07:00",
+  "source_revision": "3379d4a7b36680764a34e7dc817cc3c94c244764",
+  "patch_sha256": "f43ab66bd6b08212637363b9b30a8bcb9d1e79e203f05b9810cb134bc05f507b",
+  "runner_sha256": "66feb56b59e53cd0552c843ae7cf5b3654f43bfdcdd7d55b9eba61f8913cc00a",
+  "compose_sha256": "4e6a8886091132ced4835979e58a5921d9f74266fa8ac2d9def45811793aab39",
+  "run_id": "89a738d8",
+  "host_python": "3.12.13",
+  "sample_plan": {
+    "per_version_and_cache_state": 60,
+    "warmup_per_version": 3,
+    "p95_min_successful": 50,
+    "order": "alternate first backend each iteration"
+  },
+  "labs": [
+    {
+      "project": "cache-eval-89a738d8-original",
+      "origin": "http://127.0.0.1:5010",
+      "images": {
+        "web": "sha256:a41011ae9250e1d1c311688fbea080c1f3e419b37b62dc1ae189f65d7137f2dd",
+        "db": "sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d",
+        "cache": "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+      },
+      "app_sha256": "6f6f35e29bbbe3cae76761d55e4bd2cc5eecbe7421f037036de2316acffc5084",
+      "schema_sha256": "f5a5d5389fe45a651cd889eddd4aa5ceb863876e61497125490191b57554b9dc",
+      "initial_accounts": 0,
+      "initial_redis_keys": 0
+    },
+    {
+      "project": "cache-eval-89a738d8-patched",
+      "origin": "http://127.0.0.1:5011",
+      "images": {
+        "web": "sha256:a41011ae9250e1d1c311688fbea080c1f3e419b37b62dc1ae189f65d7137f2dd",
+        "db": "sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d",
+        "cache": "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+      },
+      "app_sha256": "0485f695eb76cc0798fcc7158164bc0ef90dc977565166ce95606f443d30b819",
+      "schema_sha256": "07f7f0a1e4ae788056cb8f6dd9e6418b17dc14c8027432464ad917520e709a40",
+      "initial_accounts": 0,
+      "initial_redis_keys": 0
+    }
+  ],
+  "docker_engine": "29.10.1",
+  "compose": "5.8.1",
+  "resources": {
+    "cpus": 20,
+    "memory_bytes": 16462315520
+  },
+  "dependencies": {
+    "Flask": "3.1.3",
+    "Flask-Caching": "2.5.1",
+    "gunicorn": "27.0.1",
+    "mariadb": "1.1.15",
+    "redis": "8.2.0"
+  },
+  "finished_at": "2026-12-02T18:42:57+07:00",
+  "cases": [
+    {
+      "case": "CACHE-REUSE",
+      "version": "original",
+      "status": "PASS",
+      "layer": "Cache Security Tester",
+      "time": "2026-12-02T18:42:41+07:00",
+      "expected": {
+        "first": {
+          "http": 200,
+          "cache": "MISS"
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT"
+        },
+        "value_unchanged": true
+      },
+      "actual": {
+        "schema_version": 1,
+        "adapter": "cache-it-to-win-it",
+        "scenario": "cache-reuse",
+        "target_revision": "3379d4a7b36680764a34e7dc817cc3c94c244764",
+        "mode": "black-box",
+        "source": "x_cached_header",
+        "time": "2026-12-02T18:42:41+07:00",
+        "expected": {
+          "first": {
+            "http": 200,
+            "cache": "MISS"
+          },
+          "repeat": {
+            "http": 200,
+            "cache": "HIT"
+          },
+          "value_unchanged": true
+        },
+        "actual": {
+          "first": {
+            "http": 200,
+            "cache": "MISS",
+            "value": 99
+          },
+          "repeat": {
+            "http": 200,
+            "cache": "HIT",
+            "value": 99
+          },
+          "value_unchanged": true
+        },
+        "status": "PASS"
+      }
+    },
+    {
+      "case": "F01",
+      "version": "original",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:41+07:00",
+      "expected": {
+        "distinct": true,
+        "retained": true,
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "distinct": true,
+        "retained": true,
+        "wins": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "F02",
+      "version": "original",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "first": {
+          "http": 200,
+          "cache": "MISS",
+          "remaining": 99
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT",
+          "remaining": 99
+        },
+        "wins": [
+          0,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "first": {
+          "http": 200,
+          "cache": "MISS",
+          "remaining": 99
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT",
+          "remaining": 99
+        },
+        "wins": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "F04",
+      "version": "original",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "b_wins": [
+          0,
+          0,
+          1
+        ],
+        "a_wins": 1,
+        "http": 200,
+        "remaining": 99
+      },
+      "actual": {
+        "b_wins": [
+          0,
+          0,
+          1
+        ],
+        "a_wins": 1,
+        "http": 200,
+        "remaining": 99
+      }
+    },
+    {
+      "case": "REWARD",
+      "version": "original",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "http": 200,
+        "reward_expected": true,
+        "wins": [
+          99,
+          100
+        ]
+      },
+      "actual": {
+        "http": 200,
+        "reward_expected": true,
+        "wins": [
+          99,
+          100
+        ]
+      }
+    },
+    {
+      "case": "CACHE-REUSE",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "Cache Security Tester",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "first": {
+          "http": 200,
+          "cache": "MISS"
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT"
+        },
+        "value_unchanged": true
+      },
+      "actual": {
+        "schema_version": 1,
+        "adapter": "cache-it-to-win-it",
+        "scenario": "cache-reuse",
+        "target_revision": "3379d4a7b36680764a34e7dc817cc3c94c244764",
+        "mode": "black-box",
+        "source": "x_cached_header",
+        "time": "2026-12-02T18:42:42+07:00",
+        "expected": {
+          "first": {
+            "http": 200,
+            "cache": "MISS"
+          },
+          "repeat": {
+            "http": 200,
+            "cache": "HIT"
+          },
+          "value_unchanged": true
+        },
+        "actual": {
+          "first": {
+            "http": 200,
+            "cache": "MISS",
+            "value": 99
+          },
+          "repeat": {
+            "http": 200,
+            "cache": "HIT",
+            "value": 99
+          },
+          "value_unchanged": true
+        },
+        "status": "PASS"
+      }
+    },
+    {
+      "case": "F01",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "distinct": true,
+        "retained": true,
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "distinct": true,
+        "retained": true,
+        "wins": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "F02",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:42+07:00",
+      "expected": {
+        "first": {
+          "http": 200,
+          "cache": "MISS",
+          "remaining": 99
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT",
+          "remaining": 99
+        },
+        "wins": [
+          0,
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "first": {
+          "http": 200,
+          "cache": "MISS",
+          "remaining": 99
+        },
+        "repeat": {
+          "http": 200,
+          "cache": "HIT",
+          "remaining": 99
+        },
+        "wins": [
+          0,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "F04",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:43+07:00",
+      "expected": {
+        "b_wins": [
+          0,
+          0,
+          1
+        ],
+        "a_wins": 1,
+        "http": 200,
+        "remaining": 99
+      },
+      "actual": {
+        "b_wins": [
+          0,
+          0,
+          1
+        ],
+        "a_wins": 1,
+        "http": 200,
+        "remaining": 99
+      }
+    },
+    {
+      "case": "REWARD",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:43+07:00",
+      "expected": {
+        "http": 200,
+        "reward_expected": true,
+        "wins": [
+          99,
+          100
+        ]
+      },
+      "actual": {
+        "http": 200,
+        "reward_expected": true,
+        "wins": [
+          99,
+          100
+        ]
+      }
+    },
+    {
+      "case": "BENCHMARK",
+      "version": "original",
+      "status": "PASS",
+      "layer": "HTTP",
+      "time": "2026-12-02T18:42:44+07:00",
+      "expected": {
+        "cold_responses": 60,
+        "warm_responses": 60
+      },
+      "actual": {
+        "cold_responses": 60,
+        "warm_responses": 60
+      }
+    },
+    {
+      "case": "BENCHMARK",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP",
+      "time": "2026-12-02T18:42:44+07:00",
+      "expected": {
+        "cold_responses": 60,
+        "warm_responses": 60
+      },
+      "actual": {
+        "cold_responses": 60,
+        "warm_responses": 60
+      }
+    },
+    {
+      "case": "INPUT-REJECTION",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "Cache Security Tester",
+      "time": "2026-12-02T18:42:44+07:00",
+      "expected": {
+        "http": 400,
+        "error_reported": true,
+        "wins_unchanged": true
+      },
+      "actual": {
+        "schema_version": 1,
+        "adapter": "cache-it-to-win-it",
+        "scenario": "input-rejection",
+        "target_revision": "3379d4a7b36680764a34e7dc817cc3c94c244764",
+        "mode": "white-box",
+        "source": "patched_flask_test_client",
+        "time": "2026-12-02T18:42:44+07:00",
+        "expected": {
+          "http": 400,
+          "error_reported": true,
+          "wins_unchanged": true
+        },
+        "actual": {
+          "missing": {
+            "http": 400,
+            "error_reported": true,
+            "wins_before": 0,
+            "wins_after": 0,
+            "wins_unchanged": true
+          },
+          "malformed": {
+            "http": 400,
+            "error_reported": true,
+            "wins_before": 0,
+            "wins_after": 0,
+            "wins_unchanged": true
+          }
+        },
+        "status": "PASS",
+        "patch_sha256": "f43ab66bd6b08212637363b9b30a8bcb9d1e79e203f05b9810cb134bc05f507b"
+      }
+    },
+    {
+      "case": "F03",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:44+07:00",
+      "expected": {
+        "http": [
+          400,
+          400,
+          400
+        ],
+        "cache_headers": [
+          false,
+          false,
+          false
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      },
+      "actual": {
+        "http": [
+          400,
+          400,
+          400
+        ],
+        "cache_headers": [
+          false,
+          false,
+          false
+        ],
+        "wins": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "TTL",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+Redis+MariaDB",
+      "time": "2026-12-02T18:42:45+07:00",
+      "expected": {
+        "initial_ttl_in_range": true,
+        "expired_pttl": -2,
+        "http": [
+          200,
+          200
+        ],
+        "cache": [
+          "MISS",
+          "MISS"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "initial_ttl_in_range": true,
+        "expired_pttl": -2,
+        "http": [
+          200,
+          200
+        ],
+        "cache": [
+          "MISS",
+          "MISS"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "CACHE_RECOVERY",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+Docker+MariaDB",
+      "time": "2026-12-02T18:42:53+07:00",
+      "expected": {
+        "http": [
+          200,
+          200,
+          200
+        ],
+        "cache": [
+          "HIT",
+          "BYPASS",
+          "MISS"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "http": [
+          200,
+          200,
+          200
+        ],
+        "cache": [
+          "HIT",
+          "BYPASS",
+          "MISS"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "DB_RECOVERY",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+Docker+MariaDB",
+      "time": "2026-12-02T18:42:56+07:00",
+      "expected": {
+        "http": [
+          200,
+          503,
+          200
+        ],
+        "cache": [
+          "HIT",
+          null,
+          "HIT"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      },
+      "actual": {
+        "http": [
+          200,
+          503,
+          200
+        ],
+        "cache": [
+          "HIT",
+          null,
+          "HIT"
+        ],
+        "wins": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "case": "COOLDOWN",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:56+07:00",
+      "expected": {
+        "http": [
+          200,
+          200
+        ],
+        "remaining": [
+          98,
+          98
+        ],
+        "wins": [
+          1,
+          2,
+          2
+        ]
+      },
+      "actual": {
+        "http": [
+          200,
+          200
+        ],
+        "remaining": [
+          98,
+          98
+        ],
+        "wins": [
+          1,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "case": "CONCURRENT",
+      "version": "patched",
+      "status": "PASS",
+      "layer": "HTTP+MariaDB",
+      "time": "2026-12-02T18:42:56+07:00",
+      "expected": {
+        "http": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "wins": [
+          0,
+          1
+        ]
+      },
+      "actual": {
+        "http": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "wins": [
+          0,
+          1
+        ]
+      }
+    }
+  ],
+  "measurements": {
+    "ttl_initial_pttl_ms": 299830
+  },
+  "performance": {
+    "original": {
+      "cold": {
+        "samples": 60,
+        "errors": 0,
+        "error_rate": 0.0,
+        "hit": 0,
+        "miss": 60,
+        "successful_samples": 60,
+        "mean_ms": 3.638,
+        "median_ms": 3.703,
+        "p95_ms": 4.372
+      },
+      "warm": {
+        "samples": 60,
+        "errors": 0,
+        "error_rate": 0.0,
+        "hit": 60,
+        "miss": 0,
+        "successful_samples": 60,
+        "mean_ms": 1.087,
+        "median_ms": 1.122,
+        "p95_ms": 1.335
+      }
+    },
+    "patched": {
+      "cold": {
+        "samples": 60,
+        "errors": 0,
+        "error_rate": 0.0,
+        "hit": 0,
+        "miss": 60,
+        "successful_samples": 60,
+        "mean_ms": 3.19,
+        "median_ms": 3.21,
+        "p95_ms": 3.658
+      },
+      "warm": {
+        "samples": 60,
+        "errors": 0,
+        "error_rate": 0.0,
+        "hit": 60,
+        "miss": 0,
+        "successful_samples": 60,
+        "mean_ms": 1.912,
+        "median_ms": 1.951,
+        "p95_ms": 2.463
+      }
+    }
+  },
+  "totals": {
+    "PASS": 19,
+    "FAIL": 0,
+    "SKIP": 0,
+    "ERROR": 0
+  }
+}
