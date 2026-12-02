@@ -1,0 +1,90 @@
+{
+  "time": "2026-12-02T18:10:16+07:00",
+  "project": "cache-challenge-patched-p7",
+  "base_revision": "3379d4a7b36680764a34e7dc817cc3c94c244764",
+  "patch_sha256": "f43ab66bd6b08212637363b9b30a8bcb9d1e79e203f05b9810cb134bc05f507b",
+  "app_sha256": "0485f695eb76cc0798fcc7158164bc0ef90dc977565166ce95606f443d30b819",
+  "schema_sha256": "07f7f0a1e4ae788056cb8f6dd9e6418b17dc14c8027432464ad917520e709a40",
+  "images": {
+    "web": "sha256:a41011ae9250e1d1c311688fbea080c1f3e419b37b62dc1ae189f65d7137f2dd",
+    "db": "sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d",
+    "cache": "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+  },
+  "F01": {
+    "status": "PASS",
+    "distinct_accounts": true,
+    "account_retained": true,
+    "initial_counts": [
+      0,
+      0
+    ]
+  },
+  "F02": {
+    "status": "PASS",
+    "http": [
+      200,
+      200
+    ],
+    "cache": [
+      "MISS",
+      "HIT"
+    ],
+    "wins": [
+      0,
+      1,
+      1
+    ]
+  },
+  "F03": {
+    "status": "PASS",
+    "http": [
+      400,
+      400
+    ],
+    "wins_before": [
+      1,
+      0
+    ],
+    "wins_after": [
+      1,
+      0
+    ]
+  },
+  "F04": {
+    "status": "PASS",
+    "account_b_wins": [
+      0,
+      0,
+      1
+    ]
+  },
+  "cooldown": {
+    "status": "PASS",
+    "precondition": "last_win_at seeded seven days before the request",
+    "wins": [
+      1,
+      2,
+      2
+    ]
+  },
+  "head": {
+    "status": "PASS",
+    "http": 405,
+    "wins": 0
+  },
+  "concurrent": {
+    "status": "PASS",
+    "http": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "wins": [
+      0,
+      1
+    ]
+  }
+}

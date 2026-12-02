@@ -1,6 +1,6 @@
 # Kết quả kiểm tra challenge gốc
 
-Hai lượt dùng commit `3379d4a7b36680764a34e7dc817cc3c94c244764`, cùng manifest gốc và cấu hình cục bộ `compose.local.yaml`. Cả hai lượt mở trang chủ tại `http://127.0.0.1:5000` và chọn liên kết kiểm tra kết quả trò chơi.
+Hai lượt kiểm tra chạy cùng commit `3379d4a7b36680764a34e7dc817cc3c94c244764`, manifest gốc và cấu hình cục bộ `compose.local.yaml`. Mỗi lượt mở trang chủ tại `http://127.0.0.1:5000` rồi chọn liên kết kiểm tra kết quả trò chơi.
 
 | Nội dung | Lượt 1 | Lượt 2 |
 |---|---|---|
@@ -10,13 +10,11 @@ Hai lượt dùng commit `3379d4a7b36680764a34e7dc817cc3c94c244764`, cùng manif
 | Giờ được phép chơi tiếp | 07/12/2026 lúc 21:00:53 | 07/12/2026 lúc 21:18:43 |
 | Bằng chứng | [Log dịch vụ](run-01-services.txt) · [Ảnh kết quả](run-01-ui.png) | [Log dịch vụ](run-02-services.txt) · [Ảnh kết quả](run-02-ui.png) |
 
-Mỗi project có volume MariaDB riêng, được tạo cùng lúc với các container. Cả hai lượt đều có web, MariaDB và Redis đang chạy, MariaDB báo `healthy` và web chỉ mở cổng trên loopback.
-
-**Kết quả nghiệm thu.** Cả hai lượt đều báo thắng và hiển thị còn 99 lần thắng.
+Compose tạo volume MariaDB riêng cùng lúc với các container của từng project. Ở cả hai lượt, web, MariaDB và Redis đều chạy. MariaDB báo `healthy` và web chỉ mở cổng trên loopback. Cả hai lượt đều báo thắng, còn 99 lần thắng.
 
 ## Phiên bản môi trường đã đối chiếu
 
-Metadata Docker khớp mốc tạo container của hai lượt trong bảng trên. Cả hai lượt dùng cùng image cho từng dịch vụ và cùng giá trị flag giả đã khai báo trong cấu hình cục bộ.
+Metadata Docker ghi cùng các mốc tạo container trong bảng trên. Hai lượt dùng cùng image cho từng dịch vụ và cùng flag giả từ cấu hình cục bộ.
 
 | Dịch vụ | Image ID của hai lượt |
 |---|---|
@@ -24,4 +22,4 @@ Metadata Docker khớp mốc tạo container của hai lượt trong bảng trê
 | MariaDB | `sha256:b7738e01f283ab4d79d96777a587bb8dc2ad057554a11231e7c8d363a5892e6d` |
 | Redis | `sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed` |
 
-Metadata gói trong cả hai container web ghi Flask 3.1.3, Flask-Caching 2.5.1, Gunicorn 27.0.1, MariaDB Connector 1.1.15 và Redis client 8.2.0. Các ID trên xác định image đã dùng trong hai lượt. Manifest gốc dùng thẻ `latest` cho MariaDB và Redis, nên lần build khác có thể lấy image mới.
+Metadata gói của cả hai container web ghi Flask 3.1.3, Flask-Caching 2.5.1, Gunicorn 27.0.1, MariaDB Connector 1.1.15 và Redis client 8.2.0. Image ID trong bảng xác định bản đã dùng. Manifest gốc đặt MariaDB và Redis ở thẻ `latest` nên lần dựng khác có thể lấy image mới.

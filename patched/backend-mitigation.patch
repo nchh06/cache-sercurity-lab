@@ -1,0 +1,283 @@
+--- a/app.py
++++ b/app.py
+@@ -1,155 +1,136 @@
+-from flask import Flask, request, g, Blueprint, Response
+-import uuid
+-from flask_caching import Cache
++from contextlib import closing
++from datetime import timedelta
+ import os
++from uuid import UUID, uuid4
++
++from flask import Flask, Response, request
+ import mariadb
+-import datetime
++from redis import Redis
++from redis.exceptions import RedisError
+ 
+ app = Flask(__name__)
+-
+-# Configure caching (simple in-memory cache)
+-app.config["CACHE_TYPE"] = "RedisCache"
+-app.config["CACHE_REDIS_HOST"] = os.getenv("CACHE_REDIS_HOST", "redis")
+-app.config["CACHE_DEFAULT_TIMEOUT"] = 604800  # Cache expires in 7 days
+-cache = Cache(app)
++cache = Redis(
++    host=os.getenv("CACHE_REDIS_HOST", "redis"),
++    socket_connect_timeout=1,
++    socket_timeout=1,
++)
++WAIT_DAYS = 7
++RESPONSE_TTL = 300
++REWARD_THRESHOLD = 100
+ 
+ 
+ def get_db_connection():
+-    try:
+-        conn = mariadb.connect(
+-            host=os.getenv("DATABASE_HOST"),
+-            user=os.getenv("DATABASE_USER"),
+-            password=os.getenv("DATABASE_PASSWORD"),
+-            database=os.getenv("DATABASE_NAME"),
+-        )
+-        return conn
+-    except mariadb.Error as e:
+-        return {"error": str(e)}
++    return mariadb.connect(
++        host=os.getenv("DATABASE_HOST"),
++        user=os.getenv("DATABASE_USER"),
++        password=os.getenv("DATABASE_PASSWORD"),
++        database=os.getenv("DATABASE_NAME"),
++        connect_timeout=2,
++        autocommit=False,
++    )
+ 
+ 
+-# I'm lazy to do this properly, so enjoy this ChatGPT'd run_query function!
+-def run_query(query, params=None):
+-    conn = get_db_connection()
+-    if isinstance(conn, dict):
+-        return conn
+-
++def canonical_id(value):
++    if value is None or len(value) != 36:
++        return None
+     try:
+-        cursor = conn.cursor(dictionary=True)
+-        cursor.execute(query, params or ())
+-
+-        conn.commit()
+-        result = {
+-            "success": True,
+-            "affected_rows": cursor.rowcount,
+-            "result": cursor.fetchall(),
+-        }
+-
+-        return result
+-    except mariadb.Error as e:
+-        print("ERROR:", e, flush=True)
+-        return {"error": str(e)}
+-    finally:
+-        cursor.close()
+-        conn.close()
++        identifier = UUID(value)
++    except ValueError:
++        return None
++    if identifier.version == 4 and str(identifier) == value:
++        return str(identifier)
++    return None
+ 
+ 
+-@app.route("/")
+-def index():
+-    if "id" not in request.cookies:
+-        unique_id = str(uuid.uuid4())
+-        run_query("INSERT INTO users VALUES (%s, %s);", (unique_id, 0))
+-    else:
+-        unique_id = request.cookies.get("id")
+-        res = run_query("SELECT * FROM users WHERE id = %s;", (unique_id,))
+-        print(res, flush=True)
+-        if "affected_rows" not in res:
+-            print("ERRROR:", res)
+-            return "ERROR"
+-        if res["affected_rows"] == 0:
+-            unique_id = str(uuid.uuid4())
+-            run_query("INSERT INTO users VALUES (%s, %s);", (unique_id, 0))
+-
+-    html = f"""
+-    <!DOCTYPE html>
+-    <html>
+-    <head>
+-        <title>{unique_id}</title>
+-    </head>
+-    <body>
+-        <h1>Your unique account ID: {unique_id}</h1>
+-        <p><a href="/check?uuid={unique_id}">Click here to check if you are a winner!</a></p>
+-    </body>
+-    </html>
+-    """
+-    r = Response(html)
+-    r.set_cookie("id", unique_id)
+-    return r
++@app.errorhandler(mariadb.Error)
++def database_error(_error):
++    app.logger.warning("Database unavailable while handling a request")
++    return {"error": "Database unavailable"}, 503
+ 
+ 
+-def normalize_uuid(uuid: str):
+-    uuid_l = list(uuid)
+-    i = 0
+-    for i in range(len(uuid)):
+-        uuid_l[i] = uuid_l[i].upper()
+-        if uuid_l[i] == "-":
+-            uuid_l.pop(i)
+-            uuid_l.append(" ")
++@app.get("/")
++def index():
++    account = canonical_id(request.cookies.get("id"))
++    with closing(get_db_connection()) as connection:
++        with closing(connection.cursor(dictionary=True)) as cursor:
++            existing = None
++            if account is not None:
++                cursor.execute("SELECT id FROM users WHERE id = %s", (account,))
++                existing = cursor.fetchone()
++            if existing is None:
++                account = str(uuid4())
++                cursor.execute("INSERT INTO users (id) VALUES (%s)", (account,))
++            connection.commit()
+ 
+-    return "".join(uuid_l)
+-
+-
+-def make_cache_key():
+-    return f"GET_check_uuids:{normalize_uuid(request.args.get('uuid'))}"[:64]  # prevent spammers from filling redis cache
+-
+-
+-check_bp = Blueprint("check_bp", __name__)
+-
+-
+-@check_bp.route("/check")
+-@cache.cached(timeout=604800, make_cache_key=make_cache_key)
+-def check():
+-    user_uuid = request.args.get("uuid")
+-    if not user_uuid:
+-        return {"error": "UUID parameter is required"}, 400
+-
+-    run_query("UPDATE users SET value = value + 1 WHERE id = %s;", (user_uuid,))
+-    res = run_query("SELECT * FROM users WHERE id = %s;", (user_uuid,))
+-    g.cache_hit = False
+-    if "affected_rows" not in res:
+-        print("ERRROR:", res)
+-        return "Error"
+-    if res["affected_rows"] == 0:
+-        return "Invalid account ID"
+-    num_wins = res["result"][0]["value"]
+-    if num_wins >= 100:
+-        return f"""CONGRATS! YOU HAVE WON.............. A FLAG! {os.getenv("FLAG")}"""
+-    return f"""<p>Congrats! You have won! Only {100 - res["result"][0]["value"]} more wins to go.</p>
+-    <p>Next attempt allowed at: {(datetime.datetime.now() + datetime.timedelta(days=7)).isoformat(sep=" ")} UTC</p><p><a href="/">Go back to the homepage</a></p>"""
+-
+-
+-# Hack to show to the user in the X-Cached header whether or not the response was cached
+-# How in the world does the flask caching library not support adding this header?????
+-@check_bp.after_request
+-def add_cache_header(response):
+-    if hasattr(g, "cache_hit") and not g.cache_hit:
+-        response.headers["X-Cached"] = "MISS"
+-    else:
+-        response.headers["X-Cached"] = "HIT"
+-
+-    g.cache_hit = True
+-
++    response = Response(f"""<!DOCTYPE html>
++<html><head><title>{account}</title></head>
++<body><h1>Your unique account ID: {account}</h1>
++<p><a href="/check?uuid={account}">Click here to check if you are a winner!</a></p>
++</body></html>
++""")
++    response.set_cookie("id", account, httponly=True, samesite="Lax")
+     return response
+ 
+ 
+-app.register_blueprint(check_bp)
++def record_play(account):
++    # The conditional UPDATE and resulting snapshot share one transaction.
++    with closing(get_db_connection()) as connection:
++        with closing(connection.cursor(dictionary=True)) as cursor:
++            cursor.execute(
++                """
++                UPDATE users
++                   SET value = value + 1, last_win_at = UTC_TIMESTAMP(6)
++                 WHERE id = %s
++                   AND (last_win_at IS NULL
++                        OR last_win_at <= DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 7 DAY))
++                """,
++                (account,),
++            )
++            cursor.execute("SELECT value, last_win_at FROM users WHERE id = %s", (account,))
++            result = cursor.fetchone()
++            connection.commit()
++    return result
+ 
+ 
+-# Debugging use for dev - remove before prod
+-# @app.route("/clear")
+-# def clear():
+-#     cache.clear()
+-#     return "cache cleared!"
++def result_response(account, result):
++    wins = result["value"]
++    last_win = result["last_win_at"]
++    if wins >= REWARD_THRESHOLD:
++        return Response(
++            f"CONGRATS! YOU HAVE WON.............. A FLAG! {os.getenv('FLAG', '')}",
++            mimetype="text/plain",
++            headers={"Cache-Control": "no-store"},
++        )
++
++    retry_at = (last_win + timedelta(days=WAIT_DAYS)).isoformat(sep=" ")
++    body = (
++        f"<p>Congrats! You have won! Only {REWARD_THRESHOLD - wins} more wins to go.</p>"
++        f"<p>Next attempt allowed at: {retry_at} UTC</p>"
++        '<p><a href="/">Go back to the homepage</a></p>'
++    )
++    key = f"play-result:v2:{account}:{wins}:{last_win.isoformat()}"
++    try:
++        cached = cache.get(key)
++        if cached is not None:
++            return Response(cached, headers={"X-Cached": "HIT", "Cache-Control": "no-store"})
++        cache.setex(key, RESPONSE_TTL, body)
++        signal = "MISS"
++    except RedisError:
++        signal = "BYPASS"
++    return Response(body, headers={"X-Cached": signal, "Cache-Control": "no-store"})
+ 
+ 
+-if __name__ == "__main__":
+-    app.run(host="0.0.0.0", port=5000)
++@app.get("/check")
++def check():
++    if request.method == "HEAD":
++        return Response(status=405, headers={"Allow": "GET, OPTIONS"})
++
++    identifiers = request.args.getlist("uuid")
++    account = canonical_id(identifiers[0]) if len(identifiers) == 1 else None
++    if account is None:
++        return {"error": "A single valid account ID is required"}, 400
++
++    result = record_play(account)
++    if result is None:
++        return {"error": "Invalid account ID"}, 404
++    return result_response(account, result)
+--- a/init.sql
++++ b/init.sql
+@@ -1,4 +1,5 @@
+ CREATE TABLE users (
+     id VARCHAR(255) PRIMARY KEY,
+-    value INT DEFAULT 0 NOT NULL
+-);
+\ No newline at end of file
++    value INT DEFAULT 0 NOT NULL,
++    last_win_at DATETIME(6) NULL
++) ENGINE=InnoDB;

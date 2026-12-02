@@ -1,0 +1,70 @@
+services:
+  web:
+    image: ${PATCHED_WEB_IMAGE:?Set the challenge web image}
+    pull_policy: never
+    environment:
+      DATABASE_HOST: db
+      DATABASE_NAME: cacheit
+      DATABASE_USER: cacheit
+      DATABASE_PASSWORD: ${PATCHED_DB_PASSWORD:?Set a password for the isolated lab}
+      CACHE_REDIS_HOST: cache
+      FLAG: local-reward-only
+    ports:
+      - "127.0.0.1:${PATCHED_WEB_PORT:-5001}:5000"
+    volumes:
+      - type: bind
+        source: ${PATCHED_SOURCE_DIR:?Prepare the patched source first}/app.py
+        target: /app/app.py
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks:
+      default: {}
+      host_access: {}
+
+  db:
+    image: ${PATCHED_DB_IMAGE:?Set the MariaDB image}
+    pull_policy: never
+    environment:
+      MARIADB_DATABASE: cacheit
+      MARIADB_USER: cacheit
+      MARIADB_PASSWORD: ${PATCHED_DB_PASSWORD:?Set a password for the isolated lab}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+      - type: bind
+        source: ${PATCHED_SOURCE_DIR:?Prepare the patched source first}/init.sql
+        target: /docker-entrypoint-initdb.d/01-schema.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  cache:
+    image: ${PATCHED_REDIS_IMAGE:?Set the Redis image}
+    pull_policy: never
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+networks:
+  default:
+    internal: true
+  host_access: {}
+
+volumes:
+  db-data: {}

@@ -6,7 +6,7 @@ from urllib.request import Request, build_opener
 
 import pytest
 
-from tools import functional_check
+functional_check = pytest.importorskip("tools.functional_check", reason="Phase 6 CLI archived", exc_type=ModuleNotFoundError)
 
 
 COMMIT = "3379d4a7b36680764a34e7dc817cc3c94c244764"

@@ -1,22 +1,30 @@
 from uuid import NAMESPACE_DNS, uuid5
+from unittest.mock import patch
 
 import pytest
 
-from tools.patched_lab import LabSetupError, patched_lab, prepare_patched_app, wins
+from tools.cache_security_tester.patched_fixture import (
+    _BASE_REVISION, _FixtureUnavailable, _prepare_patched_source, _wins as wins, open_input_fixture,
+)
 
 
 @pytest.fixture(scope="session")
 def patched_app_path(tmp_path_factory):
     try:
-        return prepare_patched_app(tmp_path_factory.mktemp("patched-app"))
-    except LabSetupError as error:
+        app_path, _ = _prepare_patched_source(tmp_path_factory.mktemp("patched-app"), _BASE_REVISION)
+        return app_path
+    except _FixtureUnavailable as error:
         pytest.fail(f"Could not prepare the defensive patch: {error}")
 
 
 @pytest.fixture
 def lab(patched_app_path):
-    with patched_lab(patched_app_path) as state:
-        yield state
+    with open_input_fixture(patched_app_path) as (module, database, account):
+        with module.app.app_context():
+            cache = module.cache.cache
+        with patch.object(module, "run_query", wraps=module.run_query) as queries, \
+                patch.object(cache, "get", wraps=cache.get), patch.object(cache, "set", wraps=cache.set):
+            yield module.app, database, account, queries, cache
 
 
 @pytest.mark.parametrize(

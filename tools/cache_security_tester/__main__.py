@@ -40,6 +40,8 @@ def main(argv=None) -> int:
     parser.add_argument("--scenario", required=True)
     parser.add_argument("--url", type=_lab_origin, help="loopback address for HTTP scenarios")
     parser.add_argument("--target-revision", type=_target_revision, required=True)
+    parser.add_argument("--patch-profile", choices=("input-only", "backend"),
+                        help="patch to verify with input-rejection (default: input-only)")
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
 
@@ -51,6 +53,10 @@ def main(argv=None) -> int:
         parser.error("--url is required for HTTP scenarios")
     if mode == "white-box" and args.url is not None:
         parser.error("Omit --url when running the in-process patched fixture")
+    if args.patch_profile is not None and mode != "white-box":
+        parser.error("--patch-profile is only available for input-rejection")
+    if args.patch_profile == "backend":
+        run = patched_fixture.check_backend_rejection
 
     try:
         args.output_dir.mkdir(parents=True, exist_ok=True)

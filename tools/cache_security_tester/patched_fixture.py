@@ -5,11 +5,11 @@ import importlib.util
 import os
 import subprocess
 import sys
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 from uuid import uuid4
@@ -80,6 +80,7 @@ def _load_patched_app(path: Path) -> ModuleType:
 
     mariadb = ModuleType("mariadb")
     mariadb.connect = reject_connection
+    mariadb.Error = type("Error", (Exception,), {})
     spec = importlib.util.spec_from_file_location("_cache_tester_patched_app", path)
     module = importlib.util.module_from_spec(spec)
     previous = {name: sys.modules.get(name) for name in ("mariadb", spec.name)}
@@ -106,13 +107,19 @@ def _wins(database: Connection, account: str) -> int | None:
     return row["value"] if row is not None else None
 
 
-def _observe_rejection(app_path: Path, query: dict[str, str]) -> RejectionObservation:
+@contextmanager
+def open_input_fixture(app_path: Path):
     try:
         import sqlite3
     except ImportError:
         raise _FixtureUnavailable("missing_test_dependencies") from None
 
     module = _load_patched_app(app_path)
+    if hasattr(module, "record_play"):
+        def reject_cache_access(*args, **kwargs):
+            raise _FixtureUnavailable("unexpected_cache_connection")
+
+        module.cache = SimpleNamespace(get=reject_cache_access, setex=reject_cache_access)
     try:
         with closing(sqlite3.connect(":memory:")) as database:
             database.row_factory = sqlite3.Row  # SQLite results retain the application's column names.
@@ -131,29 +138,54 @@ def _observe_rejection(app_path: Path, query: dict[str, str]) -> RejectionObserv
                     "result": rows,
                 }
 
-            def read_counter():
-                try:
-                    return _wins(database, account)
-                except sqlite3.Error:
-                    return None
-
             module.run_query = run_query
-            before = read_counter()
-            response = module.app.test_client().get("/check", query_string=query)
-            after = read_counter()
-            error_reported = response.get_json(silent=True) == {"error": "A single valid account ID is required"}
-            return RejectionObservation(response.status_code, error_reported, before, after)
+            yield module, database, account
     except sqlite3.Error:
         raise _FixtureUnavailable("fixture_database_error") from None
 
 
+def _observe_rejection(app_path: Path, query: dict[str, str]) -> RejectionObservation:
+    with open_input_fixture(app_path) as (module, database, account):
+        import sqlite3
+
+        def read_counter():
+            try:
+                return _wins(database, account)
+            except sqlite3.Error:
+                return None
+
+        before = read_counter()
+        response = module.app.test_client().get("/check", query_string=query)
+        after = read_counter()
+        error_reported = response.get_json(silent=True) == {"error": "A single valid account ID is required"}
+        return RejectionObservation(response.status_code, error_reported, before, after)
+
+
 def check_input_rejection(revision: str) -> tuple[CaseResult, str | None]:
+    return _check_input_rejection(revision, _prepare_patched_source)
+
+
+def check_backend_rejection(revision: str) -> tuple[CaseResult, str | None]:
+    from patched.prepare_backend import BASE_REVISION, PATCH, prepare
+
+    def prepare_backend(directory, target_revision):
+        if target_revision != BASE_REVISION:
+            raise _FixtureUnavailable("unsupported_patch_base")
+        try:
+            return prepare(directory) / "app.py", hashlib.sha256(PATCH.read_bytes()).hexdigest()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            raise _FixtureUnavailable("patch_setup_error") from None
+
+    return _check_input_rejection(revision, prepare_backend)
+
+
+def _check_input_rejection(revision, prepare) -> tuple[CaseResult, str | None]:
     observations = {}
     patch_digest = None
     unavailable = None
     try:
         with TemporaryDirectory(prefix="cache-tester-patched-") as work_dir:
-            app_path, patch_digest = _prepare_patched_source(Path(work_dir), revision)
+            app_path, patch_digest = prepare(Path(work_dir), revision)
             for case, query in (("missing", {}), ("malformed", {"uuid": "invalid-account"})):
                 try:
                     observations[case] = _observe_rejection(app_path, query)
