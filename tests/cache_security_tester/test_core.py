@@ -66,6 +66,15 @@ def test_cache_reuse_treats_an_unknown_signal_as_missing():
     assert result.actual["repeat"]["cache"] is None
 
 
+@pytest.mark.parametrize("observations", [(None,), (FIRST_READ, None)])
+def test_cache_reuse_handles_unavailable_play_observations(observations):
+    result = run_cache_reuse(reads(*observations))
+
+    assert (result.status, result.reason) == ("NOT_EVALUATED", "missing_observation")
+    expected_actual = {"first": asdict(FIRST_READ)} if len(observations) == 2 else {}
+    assert result.actual == expected_actual
+
+
 def test_cache_reuse_reports_first_http_error_without_repeating():
     first = CacheObservation(503, None, None)
     result = run_cache_reuse(reads(first))

@@ -33,7 +33,7 @@ def _cache_fields(observation: CacheObservation) -> dict[str, object]:
 
 
 def run_cache_reuse(
-    observe: Callable[[], CacheObservation], *, window_seconds: float | None = None,
+    observe: Callable[[], CacheObservation | None], *, window_seconds: float | None = None,
 ) -> CaseResult:
     expected = {
         "first": {"http": 200, "cache": "MISS"},
@@ -44,6 +44,8 @@ def run_cache_reuse(
     started = monotonic()
     try:
         first = observe()
+        if first is None:
+            return CaseResult("NOT_EVALUATED", expected, actual, "missing_observation")
         first_fields = _cache_fields(first)
         actual["first"] = first_fields
         if first.http != 200:
@@ -56,6 +58,8 @@ def run_cache_reuse(
     except ConnectionError:
         return CaseResult("NOT_EVALUATED", expected, actual, "connection_error")
 
+    if repeat is None:
+        return CaseResult("NOT_EVALUATED", expected, actual, "missing_observation")
     same_value = None if repeat.value is None else first.value == repeat.value
     repeat_fields = _cache_fields(repeat)
     actual["repeat"] = repeat_fields
